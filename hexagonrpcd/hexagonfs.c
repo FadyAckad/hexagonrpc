@@ -167,7 +167,10 @@ int hexagonfs_openat(struct hexagonfs_fd **fds, int rootfd, int dirfd, const cha
 		if (!strcmp(segment, ".")) {
 			goto next;
 		} else if (!strcmp(segment, "..")) {
-			fd = pop_dir(fd, fds[rootfd]);
+			if (fd == fds[selected] && fd != fds[rootfd])
+				ret = -ENOENT;
+			else
+				fd = pop_dir(fd, fds[rootfd]);
 		} else {
 			ret = fd->ops->openat(fd, segment, expect_dir, &fd);
 		}
